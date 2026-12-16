@@ -1,0 +1,16 @@
+{
+  "active_profile": "Default Site",
+  "poll_interval_sec": 45,
+  "vone_url": "https://your-veeam-one-server:1239",
+  "vone_user": "DOMAIN\\administrator",
+  "vone_pass": "",
+  "vbr_enabled": false,
+  "vbr_url": "https://your-vbr-server:9419",
+  "vbr_user": "veeamadmin",
+  "vbr_pass": "",
+  "llm_provider": "builtin",
+  "llm_api_key": "",
+  "llm_model": "",
+  "llm_endpoint": "",
+  "profiles": {}
+}

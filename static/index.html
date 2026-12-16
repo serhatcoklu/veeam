@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veeam ONE — Operasyon & Analiz Merkezi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334c38f'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-size='32' font-family='Arial' font-weight='bold' fill='%230c1118'%3EV1%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-brain"></i>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">VEEAM ONE <span class="ai-badge">OPS</span></div>
+          <div class="brand-sub" data-i18n="brand_sub">OPERASYON KOMUTA MERKEZİ</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="overview">
+          <i class="fa-solid fa-microchip"></i>
+          <span data-i18n="nav_overview">Komuta Merkezi</span>
+          <span class="nav-pill" id="pill-anomalies">0</span>
+        </button>
+        <button class="nav-item" data-tab="security">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span data-i18n="nav_security">Güvenlik & Uyumluluk</span>
+          <span class="nav-pill" id="pill-security">--</span>
+        </button>
+        <button class="nav-item" data-tab="backup">
+          <i class="fa-solid fa-database"></i>
+          <span data-i18n="nav_backup">Yedekleme İşleri & RPO</span>
+          <span class="nav-pill" id="pill-jobs">0</span>
+        </button>
+        <button class="nav-item" data-tab="schedules">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span data-i18n="nav_schedules">Zamanlama & Politikalar</span>
+          <span class="nav-pill" id="pill-schedules">0</span>
+        </button>
+        <button class="nav-item" data-tab="copyrepl">
+          <i class="fa-solid fa-clone"></i>
+          <span data-i18n="nav_copyrepl">Copy & Replikasyon</span>
+          <span class="nav-pill" id="pill-extra-jobs">0</span>
+        </button>
+        <button class="nav-item" data-tab="proxies">
+          <i class="fa-solid fa-network-wired"></i>
+          <span data-i18n="nav_proxies">Proxy Sunucuları</span>
+          <span class="nav-pill" id="pill-proxies">0</span>
+        </button>
+        <button class="nav-item" data-tab="infra">
+          <i class="fa-solid fa-server"></i>
+          <span data-i18n="nav_infra">vSphere & Sensörler</span>
+          <span class="nav-pill" id="pill-vms">0</span>
+        </button>
+        <button class="nav-item" data-tab="alarms">
+          <i class="fa-solid fa-bell"></i>
+          <span data-i18n="nav_alarms">Alarmlar & Korelasyon</span>
+          <span class="nav-pill" id="pill-alarms">0</span>
+        </button>
+        <button class="nav-item nav-copilot" data-tab="copilot">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span data-i18n="nav_copilot">Operasyon Asistanı</span>
+          <span class="nav-pill glow" data-i18n="pill_live">CANLI</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-sidebar-connect" id="btn-sidebar-connect">
+          <i class="fa-solid fa-plug"></i>
+          <span data-i18n="btn_sidebar_connect">Veeam ONE'a Bağlan / Değiştir</span>
+        </button>
+
+        <div class="conn-card">
+          <div class="conn-row">
+            <span class="dot live" id="dot-vone"></span>
+            <span class="conn-label">Veeam ONE</span>
+            <span class="conn-ip" id="ep-vone">--</span>
+          </div>
+          <div class="conn-row">
+            <span class="dot live" id="dot-vbr"></span>
+            <span class="conn-label" data-i18n="lbl_vbr_server">VBR Sunucu</span>
+            <span class="conn-ip" id="ep-vbr">--</span>
+          </div>
+          <div class="conn-row">
+            <span class="dot live" id="dot-esxi"></span>
+            <span class="conn-label" data-i18n="lbl_esxi_host">ESXi Sunucu</span>
+            <span class="conn-ip" id="ep-esxi">--</span>
+          </div>
+        </div>
+
+        <div class="license-mini" id="license-mini">
+          <i class="fa-solid fa-certificate"></i>
+          <span data-i18n="lic_loading">Lisans yükleniyor...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title-row">
+            <h1 id="page-title">Komuta Merkezi</h1>
+            <button class="profile-pill" id="btn-profile-pill" data-i18n-title="title_profile_pill" title="Kurum / Veeam ONE Bağlantısını Değiştir">
+              <i class="fa-solid fa-building"></i>
+              <span id="active-profile-label">Varsayılan Kurum</span>
+              <i class="fa-solid fa-chevron-down" style="font-size:9px;opacity:0.7;"></i>
+            </button>
+          </div>
+          <div class="live-tag">
+            <span class="pulse-dot"></span>
+            <span id="live-status-text">Canlı Telemetri Aktif</span>
+            <span class="sep">•</span>
+            <span class="mono" id="last-updated">--:--:--</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <select class="theme-select" id="lang-select" data-i18n-title="title_lang_select" title="Dil Seçimi / Language">
+            <option value="tr">🇹🇷 Türkçe</option>
+            <option value="en">🇬🇧 English</option>
+          </select>
+          <select class="theme-select" id="theme-select" data-i18n-title="title_theme_select" title="Tema Paleti Seç">
+            <option value="colorful" data-i18n="theme_colorful">🎨 Renkli Pastel</option>
+            <option value="warm" data-i18n="theme_warm">🌅 Sıcak Gün Batımı</option>
+            <option value="ocean" data-i18n="theme_ocean">🌊 Gece Okyanus (Koyu)</option>
+          </select>
+          <button class="btn btn-connect" id="btn-open-connect">
+            <i class="fa-solid fa-server"></i>
+            <span data-i18n="btn_connect_settings">Bağlantı Ayarları</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-print" data-i18n-title="title_print" title="Yönetici Raporu Yazdır / PDF">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span data-i18n="btn_pdf">PDF Rapor</span>
+          </button>
+          <button class="btn btn-primary" id="btn-refresh">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span data-i18n="btn_refresh">Yenile</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW / AI COMMAND CENTER -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card emerald">
+            <div class="kpi-head"><span data-i18n="kpi_health">SAĞLIK SKORU</span><i class="fa-solid fa-heart-pulse"></i></div>
+            <div class="kpi-val mono" id="kpi-health">--</div>
+            <div class="kpi-sub" id="kpi-health-label" data-i18n="calculating">Hesaplanıyor...</div>
+          </div>
+
+          <div class="kpi-card violet">
+            <div class="kpi-head"><span data-i18n="kpi_security">GÜVENLİK UYUMU</span><i class="fa-solid fa-shield-virus"></i></div>
+            <div class="kpi-val mono" id="kpi-security">--%</div>
+            <div class="kpi-sub" id="kpi-security-sub" data-i18n="kpi_bp_sub">En İyi Uygulamalar</div>
+          </div>
+
+          <div class="kpi-card cyan">
+            <div class="kpi-head"><span data-i18n="kpi_jobs">İŞ BAŞARI ORANI</span><i class="fa-solid fa-circle-check"></i></div>
+            <div class="kpi-val mono" id="kpi-jobs">--%</div>
+            <div class="kpi-sub" id="kpi-jobs-sub">0 / 0</div>
+          </div>
+
+          <div class="kpi-card amber">
+            <div class="kpi-head"><span data-i18n="kpi_vms">VM KORUMA KAPSAMI</span><i class="fa-solid fa-cubes"></i></div>
+            <div class="kpi-val mono" id="kpi-vms">--</div>
+            <div class="kpi-sub" id="kpi-vms-sub" data-i18n="kpi_vms_sub">Korunan / Yedeksiz</div>
+          </div>
+
+          <div class="kpi-card blue">
+            <div class="kpi-head"><span data-i18n="kpi_repo">DEPO & DOLMA TAHMİNİ</span><i class="fa-solid fa-hard-drive"></i></div>
+            <div class="kpi-val mono" id="kpi-repo">--%</div>
+            <div class="kpi-sub" id="kpi-repo-sub" data-i18n="kpi_repo_sub">Kalan kapasite</div>
+          </div>
+
+          <div class="kpi-card rose">
+            <div class="kpi-head"><span data-i18n="kpi_alarms">SENSÖR & ALARMLAR</span><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="kpi-val mono" id="kpi-alarms">--</div>
+            <div class="kpi-sub" id="kpi-alarms-sub" data-i18n="kpi_alarms_sub">Donanım & Olay</div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card hero-ai-card rep-ai">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-brain text-violet"></i>
+                <span data-i18n="card_exec_summary">Yönetici Özeti & Risk Değerlendirmesi</span>
+              </div>
+              <span class="chip chip-ai" data-i18n="chip_neural_engine">ANALİZ MOTORU</span>
+            </div>
+            <div class="hero-ai-body">
+              <div class="gauge-wrap">
+                <svg class="health-ring" viewBox="0 0 180 180">
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#34c38f" />
+                      <stop offset="60%" stop-color="#50b8e7" />
+                      <stop offset="100%" stop-color="#9d86e9" />
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-bg" cx="90" cy="90" r="74" />
+                  <circle class="ring-fg" id="health-ring-circle" cx="90" cy="90" r="74" />
+                </svg>
+                <div class="gauge-center">
+                  <div class="gauge-score mono" id="gauge-score">--</div>
+                  <div class="gauge-caption" data-i18n="gauge_caption">/ 100 SKOR</div>
+                </div>
+              </div>
+              <div class="briefing-content">
+                <div class="briefing-text" id="ai-exec-summary" data-i18n="loading_telemetry">
+                  Veeam ONE üzerinden canlı telemetri toplanıyor...
+                </div>
+                <div class="dedup-strip">
+                  <div class="mini-stat">
+                    <span class="mini-lbl" data-i18n="ms_source">Kaynak Veri</span>
+                    <span class="mini-val mono" id="ms-source">-- GB</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="mini-lbl" data-i18n="ms_backup">Yedek Boyutu</span>
+                    <span class="mini-val mono" id="ms-backup">-- GB</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="mini-lbl" data-i18n="ms_dedup">Tekilleştirme</span>
+                    <span class="mini-val mono text-emerald" id="ms-dedup">--x</span>
+                  </div>
+                  <div class="mini-stat">
+                    <span class="mini-lbl" data-i18n="ms_immut">Değiştirilemezlik</span>
+                    <span class="mini-val" id="ms-immut">--</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ai-ticker-bar" id="ai-ticker-bar">
+              <div class="ticker-badge">
+                <span class="ticker-dot"></span>
+                <span data-i18n="ticker_label">ÖNERİLER</span>
+              </div>
+              <div class="ticker-viewport">
+                <div class="ticker-track" id="ai-ticker-track">
+                  <span class="ticker-item" data-i18n="loading_telemetry">Veeam ONE üzerinden canlı telemetri toplanıyor...</span>
+                </div>
+              </div>
+              <button type="button" class="ticker-toggle-btn" id="btn-ticker-toggle" data-i18n-title="title_ticker_pause" title="Kayan yazıyı durdur / devam ettir">
+                <i class="fa-solid fa-pause"></i>
+                <span data-i18n="ticker_pause">Durdur</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card rep-radar">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-diagram-project text-cyan"></i>
+                <span data-i18n="card_radar">6-Eksenli Risk Radarı</span>
+              </div>
+            </div>
+            <div class="chart-box chart-radar">
+              <canvas id="chart-radar"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2-1">
+          <div class="card rep-anom">
+            <div class="card-header">
+              <div class="card-title">
+                <i class="fa-solid fa-radar text-rose"></i>
+                <span data-i18n="card_anomalies">Anomali & Kök Neden Tespit Motoru</span>
+              </div>
+              <span class="chip chip-muted" id="anomaly-count-chip">0 Bulgu</span>
+            </div>
+            <div class="anomaly-list" id="anomaly-list">
+              <div class="empty-state" data-i18n="scanning_anomalies">Anomaliler taranıyor...</div>
+            </div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card rep-rec">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fa-solid fa-bolt text-amber"></i>
+                  <span data-i18n="card_recs">Öncelikli Aksiyon Planı</span>
+                </div>
+              </div>
+              <div class="rec-list" id="rec-list"></div>
+            </div>
+
+            <div class="card rep-trend">
+              <div class="card-header">
+                <div class="card-title">
+                  <i class="fa-solid fa-chart-line text-emerald"></i>
+                  <span data-i18n="card_trend">Canlı Telemetri Akışı</span>
+                </div>
+              </div>
+              <div class="chart-box chart-sm">
+                <canvas id="chart-trend"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SECURITY -->
+      <section class="tab-panel" id="tab-security">
+        <div class="grid-2">
+          <div class="card rep-sec">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-shield-halved text-emerald"></i><span data-i18n="card_sec_dist">Güvenlik & En İyi Uygulama Dağılımı</span></div>
+            </div>
+            <div class="chart-box chart-md"><canvas id="chart-bp-donut"></canvas></div>
+          </div>
+
+          <div class="card rep-sec2">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-layer-group text-violet"></i><span data-i18n="card_sec_cat">Kategori Bazlı Uyumluluk</span></div>
+            </div>
+            <div class="chart-box chart-md"><canvas id="chart-bp-groups"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card rep-sec">
+          <div class="card-header wrap">
+            <div class="card-title"><i class="fa-solid fa-list-check text-cyan"></i><span data-i18n="card_sec_table">Tüm Veeam Güvenlik & En İyi Uygulama Denetimleri</span></div>
+            <div class="filter-bar">
+              <input type="text" class="search-input" id="bp-search" data-i18n-placeholder="ph_bp_search" placeholder="Kural veya öneri ara..." />
+              <div class="filter-chips" id="bp-filters">
+                <button class="fchip active" data-filter="all" data-i18n="flt_all">Tümü</button>
+                <button class="fchip" data-filter="failed" data-i18n="flt_failed">Başarısız</button>
+                <button class="fchip" data-filter="warning" data-i18n="flt_warning">Uyarı</button>
+                <button class="fchip" data-filter="passed" data-i18n="flt_passed">Geçti</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_status">Durum</th>
+                  <th data-i18n="th_group">Grup</th>
+                  <th data-i18n="th_rule">Kural Adı</th>
+                  <th data-i18n="th_rec">Veeam Önerisi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-bp"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BACKUP JOBS & RPO -->
+      <section class="tab-panel" id="tab-backup">
+        <div class="grid-2">
+          <div class="card rep-job">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-stopwatch text-cyan"></i><span data-i18n="card_job_dur">İş Süre Analizi: Son Çalışma vs Ortalama (sn)</span></div>
+            </div>
+            <div class="chart-box chart-md"><canvas id="chart-job-duration"></canvas></div>
+          </div>
+
+          <div class="card rep-repo">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-hard-drive text-emerald"></i><span data-i18n="card_repo_cap">Yedekleme Deposu & Dolma Tahmini</span></div>
+            </div>
+            <div id="repo-cards" class="repo-cards"></div>
+          </div>
+        </div>
+
+        <div class="card rep-job">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-briefcase text-violet"></i><span data-i18n="card_vm_jobs">Sanal Makine Yedekleme İşleri</span></div>
+            <span class="chip chip-muted" id="jobs-count-chip">0 İş</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_status">Durum</th>
+                  <th data-i18n="th_job_name">İş Adı</th>
+                  <th data-i18n="th_platform">Platform</th>
+                  <th data-i18n="th_last_run">Son Çalışma</th>
+                  <th data-i18n="th_duration">Süre (Son / Ort)</th>
+                  <th data-i18n="th_transfer">Aktarım</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-jobs"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card rep-repo">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-shield-cat text-emerald"></i><span data-i18n="card_protected_vms">Korunan Sanal Makineler & Yedek Zincirleri (RPO Analizi)</span></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_vm_name">VM Adı</th>
+                  <th data-i18n="th_plat_cluster">Platform / Küme</th>
+                  <th data-i18n="th_job">Yedekleme İşi</th>
+                  <th data-i18n="th_src_size">Kaynak Boyutu</th>
+                  <th data-i18n="th_last_backup">Son Yedek / RPO Yaşı</th>
+                  <th data-i18n="th_rpo_status">RPO Durumu</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-protected"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3A: JOB SCHEDULES & POLICIES -->
+      <section class="tab-panel" id="tab-schedules">
+        <div class="kpi-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="kpi-card blue">
+            <div class="kpi-head"><span data-i18n="kpi_sched_total">TOPLAM İŞ</span><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="kpi-val mono" id="kpi-sched-total">0</div>
+            <div class="kpi-sub" data-i18n="kpi_sched_total_sub">İncelenen Yedekleme İşi</div>
+          </div>
+          <div class="kpi-card emerald">
+            <div class="kpi-head"><span data-i18n="kpi_sched_auto">OTOMATİK ZAMANLI</span><i class="fa-solid fa-clock"></i></div>
+            <div class="kpi-val mono" id="kpi-sched-auto">0</div>
+            <div class="kpi-sub" data-i18n="kpi_sched_auto_sub">Zamanlaması Aktif</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-head"><span data-i18n="kpi_sched_manual">MANUEL / ZAMANLANMAMIŞ</span><i class="fa-solid fa-hand"></i></div>
+            <div class="kpi-val mono" id="kpi-sched-manual">0</div>
+            <div class="kpi-sub" data-i18n="kpi_sched_manual_sub">Otomatik Saat Yok</div>
+          </div>
+          <div class="kpi-card violet">
+            <div class="kpi-head"><span data-i18n="kpi_sched_gfs">GFS ARŞİV AKTİF</span><i class="fa-solid fa-box-archive"></i></div>
+            <div class="kpi-val mono" id="kpi-sched-gfs">0</div>
+            <div class="kpi-sub" data-i18n="kpi_sched_gfs_sub">Haftalık/Aylık/Yıllık</div>
+          </div>
+        </div>
+
+        <div class="card rep-job">
+          <div class="card-header wrap">
+            <div class="card-title"><i class="fa-solid fa-calendar-check text-cyan"></i><span data-i18n="card_sched_table">İş Zamanlama, Full / Artımlı & Saklama (Retention / GFS) Matrisi</span></div>
+            <div class="filter-bar">
+              <input type="text" class="search-input" id="sched-search" data-i18n-placeholder="ph_sched_search" placeholder="İş adı veya depo ara..." />
+              <div class="filter-chips" id="sched-filters">
+                <button class="fchip active" data-sf="all" data-i18n="flt_all">Tümü</button>
+                <button class="fchip" data-sf="auto" data-i18n="flt_sched_auto">Zamanlı</button>
+                <button class="fchip" data-sf="manual" data-i18n="flt_sched_manual">Manuel</button>
+                <button class="fchip" data-sf="gfs" data-i18n="flt_sched_gfs">GFS Aktif</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_status">Durum</th>
+                  <th data-i18n="th_job_name">İş Adı</th>
+                  <th data-i18n="th_sched_time">Zamanlama & Saat</th>
+                  <th data-i18n="th_backup_mode">Yedekleme Modu</th>
+                  <th data-i18n="th_full_policy">Full Stratejisi (Synthetic / Active)</th>
+                  <th data-i18n="th_ret_gfs">Retention & GFS</th>
+                  <th data-i18n="th_target_repo">Hedef Depo</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-schedules"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3B: BACKUP COPY, REPLICATION & SUREBACKUP -->
+      <section class="tab-panel" id="tab-copyrepl">
+        <div class="kpi-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="kpi-card violet">
+            <div class="kpi-head"><span data-i18n="kpi_copy_jobs">BACKUP COPY İŞLERİ</span><i class="fa-solid fa-clone"></i></div>
+            <div class="kpi-val mono" id="kpi-copy-count">0</div>
+            <div class="kpi-sub" data-i18n="kpi_copy_sub">3-2-1 Kopya İşleri</div>
+          </div>
+          <div class="kpi-card cyan">
+            <div class="kpi-head"><span data-i18n="kpi_repl_jobs">REPLİKASYON & CDP</span><i class="fa-solid fa-repeat"></i></div>
+            <div class="kpi-val mono" id="kpi-repl-count">0</div>
+            <div class="kpi-sub" data-i18n="kpi_repl_sub">Felaket Kurtarma (DR)</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-head"><span data-i18n="kpi_sure_jobs">SUREBACKUP</span><i class="fa-solid fa-circle-check"></i></div>
+            <div class="kpi-val mono" id="kpi-sure-count">0</div>
+            <div class="kpi-sub" data-i18n="kpi_sure_sub">Otomatik Kurtarma Testi</div>
+          </div>
+          <div class="kpi-card blue">
+            <div class="kpi-head"><span data-i18n="kpi_s3_repos">S3 / OBJECT STORAGE</span><i class="fa-solid fa-cloud"></i></div>
+            <div class="kpi-val mono" id="kpi-s3-count">0</div>
+            <div class="kpi-sub" data-i18n="kpi_s3_sub">Bulut / MinIO Depoları</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card rep-sec2">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-clone text-violet"></i><span data-i18n="card_copy_jobs">Backup Copy İşleri</span></div>
+              <span class="chip chip-muted" id="copy-jobs-chip">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_status">Durum</th>
+                    <th data-i18n="th_job_name">İş Adı</th>
+                    <th data-i18n="th_last_run">Son Çalışma</th>
+                    <th data-i18n="th_desc">Açıklama</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-copy-jobs"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card rep-infra">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-repeat text-cyan"></i><span data-i18n="card_repl_jobs">Replikasyon & CDP İşleri</span></div>
+              <span class="chip chip-muted" id="repl-jobs-chip">0</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="th_status">Durum</th>
+                    <th data-i18n="th_job_type">Tür</th>
+                    <th data-i18n="th_job_name">İş Adı</th>
+                    <th data-i18n="th_last_run">Son Çalışma</th>
+                    <th data-i18n="th_desc">Açıklama</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-repl-jobs"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card rep-rec">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-circle-check text-amber"></i><span data-i18n="card_sure_jobs">SureBackup Kurtarma Doğrulama İşleri</span></div>
+            <span class="chip chip-muted" id="sure-jobs-chip">0</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_status">Durum</th>
+                  <th data-i18n="th_job_name">İş Adı</th>
+                  <th data-i18n="th_last_run">Son Çalışma</th>
+                  <th data-i18n="th_desc">Açıklama</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-sure-jobs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3C: BACKUP PROXIES -->
+      <section class="tab-panel" id="tab-proxies">
+        <div class="kpi-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+          <div class="kpi-card blue">
+            <div class="kpi-head"><span data-i18n="kpi_proxy_total">TOPLAM PROXY</span><i class="fa-solid fa-network-wired"></i></div>
+            <div class="kpi-val mono" id="kpi-proxy-total">0</div>
+            <div class="kpi-sub" data-i18n="kpi_proxy_total_sub">Tanımlı Proxy Sunucusu</div>
+          </div>
+          <div class="kpi-card emerald">
+            <div class="kpi-head"><span data-i18n="kpi_proxy_up">ÇEVRİMİÇİ (UP)</span><i class="fa-solid fa-circle-check"></i></div>
+            <div class="kpi-val mono" id="kpi-proxy-up">0</div>
+            <div class="kpi-sub" data-i18n="kpi_proxy_up_sub">Aktif & Erişilebilir</div>
+          </div>
+          <div class="kpi-card rose">
+            <div class="kpi-head"><span data-i18n="kpi_proxy_down">ÇEVRİMDIŞI (DOWN)</span><i class="fa-solid fa-circle-xmark"></i></div>
+            <div class="kpi-val mono" id="kpi-proxy-down">0</div>
+            <div class="kpi-sub" data-i18n="kpi_proxy_down_sub">Erişilemeyen Proxy</div>
+          </div>
+          <div class="kpi-card violet">
+            <div class="kpi-head"><span data-i18n="kpi_proxy_tasks">AKTİF GÖREV YÜKÜ</span><i class="fa-solid fa-bolt"></i></div>
+            <div class="kpi-val mono" id="kpi-proxy-tasks">0 / 0</div>
+            <div class="kpi-sub" data-i18n="kpi_proxy_tasks_sub">Çalışan / Maks. Görev Slotu</div>
+          </div>
+        </div>
+
+        <div class="grid-2" id="proxy-cards-grid"></div>
+
+        <div class="card rep-infra">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-list text-cyan"></i><span data-i18n="card_proxies_table">Yedekleme Proxy Sunucuları — Detaylı Durum & Kaynaklar</span></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_updown">Durum (UP/DOWN)</th>
+                  <th data-i18n="th_proxy_name">Proxy Adı</th>
+                  <th data-i18n="th_proxy_type">Tür / Aktarım Modu</th>
+                  <th data-i18n="th_proxy_host">Sunucu / Sürüm</th>
+                  <th data-i18n="th_proxy_tasks">Aktif Görevler</th>
+                  <th data-i18n="th_proxy_res">CPU / RAM / Disk</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-proxies"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: INFRASTRUCTURE -->
+      <section class="tab-panel" id="tab-infra">
+        <div class="grid-2" id="esxi-host-row"></div>
+
+        <div class="card rep-infra">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-desktop text-cyan"></i><span data-i18n="card_vsphere_vms">vSphere Sanal Makineleri (Disk & Yedekleme Kapsamı)</span></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_vm_name">VM Adı</th>
+                  <th data-i18n="th_power">Güç</th>
+                  <th data-i18n="th_cpu_ram">vCPU / RAM</th>
+                  <th data-i18n="th_ip_os">IP / İşletim Sistemi</th>
+                  <th data-i18n="th_guest_disk">Misafir Disk Kullanımı</th>
+                  <th data-i18n="th_backup_state">Yedekleme Durumu</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-esxi-vms"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card rep-sensor">
+          <div class="card-header wrap">
+            <div class="card-title"><i class="fa-solid fa-temperature-three-quarters text-amber"></i><span data-i18n="card_sensors">Fiziksel Donanım Sensör Matrisi</span></div>
+            <div class="filter-chips" id="sensor-filters">
+              <button class="fchip active" data-sensor="all" data-i18n="flt_all">Tümü</button>
+              <button class="fchip" data-sensor="Temperature" data-i18n="flt_temp">Sıcaklık</button>
+              <button class="fchip" data-sensor="Fan" data-i18n="flt_fan">Fan</button>
+              <button class="fchip" data-sensor="Power" data-i18n="flt_power">Güç</button>
+              <button class="fchip" data-sensor="Memory" data-i18n="flt_mem">Bellek</button>
+              <button class="fchip" data-sensor="Storage" data-i18n="flt_storage">Depolama</button>
+            </div>
+          </div>
+          <div class="sensor-grid" id="sensor-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ALARMS -->
+      <section class="tab-panel" id="tab-alarms">
+        <div class="card rep-alarm">
+          <div class="card-header wrap">
+            <div class="card-title"><i class="fa-solid fa-bell text-rose"></i><span data-i18n="card_alarms">Veeam ONE Tetiklenen Alarmlar & Tekrar Korelasyonu</span></div>
+            <div class="filter-chips" id="alarm-filters">
+              <button class="fchip active" data-alarm="all" data-i18n="flt_all">Tümü</button>
+              <button class="fchip" data-alarm="active" data-i18n="flt_active">Aktif</button>
+              <button class="fchip" data-alarm="resolved" data-i18n="flt_resolved">Çözümlenmiş</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-i18n="th_status">Durum</th>
+                  <th data-i18n="th_alarm_name">Alarm Adı</th>
+                  <th data-i18n="th_source_obj">Kaynak Nesne</th>
+                  <th data-i18n="th_repeat">Tekrar</th>
+                  <th data-i18n="th_time">Zaman</th>
+                  <th data-i18n="th_desc">Açıklama</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-alarms"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: AI COPILOT -->
+      <section class="tab-panel" id="tab-copilot">
+        <div class="card copilot-card rep-copilot">
+          <div class="card-header">
+            <div class="card-title"><i class="fa-solid fa-wand-magic-sparkles text-violet"></i><span data-i18n="card_copilot">Veeam ONE Operasyon Asistanı — Canlı Altyapı Analisti</span></div>
+            <span class="chip chip-ai" data-i18n="chip_live_data">CANLI VERİYE BAĞLI</span>
+          </div>
+
+          <div class="quick-prompts">
+            <button class="prompt-chip" data-i18n="qp_1" data-q-tr="Genel yönetici özeti ve öncelikli aksiyon planı çıkar" data-q-en="Generate an executive summary and priority action plan">🧠 Genel Yönetici Özeti</button>
+            <button class="prompt-chip" data-i18n="qp_2" data-q-tr="En kritik güvenlik açıkları ve fidye yazılımı koruma durumu nedir?" data-q-en="What are the top security gaps and ransomware protection status?">🛡️ Güvenlik & Fidye Koruma</button>
+            <button class="prompt-chip" data-i18n="qp_3" data-q-tr="Korunmayan yedeksiz VM'ler ve RPO ihlalleri hangileri?" data-q-en="Which VMs are unprotected and what are the RPO violations?">🎯 Korunmayan VM & RPO</button>
+            <button class="prompt-chip" data-i18n="qp_4" data-q-tr="Depolama kapasitesi ne zaman dolar? Tekilleştirme verimliliği nasıl?" data-q-en="When will storage fill up and how is dedup efficiency?">💾 Kapasite & Dolma Tahmini</button>
+            <button class="prompt-chip" data-i18n="qp_5" data-q-tr="Yavaşlayan, eski veya hatalı yedekleme işlerini analiz et" data-q-en="Analyze slow, stale or failed backup jobs">⚡ İş Performans Analizi</button>
+            <button class="prompt-chip" data-i18n="qp_6" data-q-tr="ESXi donanım sensörleri, CPU/RAM ve alarmlar ne durumda?" data-q-en="What is the status of ESXi hardware sensors, CPU/RAM and alarms?">🖥️ Donanım & Sensör Raporu</button>
+          </div>
+
+          <div class="chat-stream" id="chat-stream">
+            <div class="chat-msg ai">
+              <div class="chat-avatar"><i class="fa-solid fa-brain"></i></div>
+              <div class="chat-bubble" id="copilot-welcome-bubble">
+                <strong>Veeam ONE Operasyon Asistanı hazır!</strong><br/>
+                Bağlı olan Veeam ONE sunucusundaki tüm canlı verileri analiz ediyorum. Yukarıdaki hazır sorulardan birine tıklayın veya aşağıya kendi sorunuzu yazın.
+              </div>
+            </div>
+          </div>
+
+          <form class="chat-input-bar" id="chat-form">
+            <input type="text" id="chat-input" data-i18n-placeholder="ph_chat_input" placeholder="Örn: Hangi VM'lerin yedeği yok? Depo kaç günde dolar?" autocomplete="off" />
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span data-i18n="btn_analyze">Analiz Et</span>
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CONNECTION MANAGER MODAL -->
+  <div class="modal-backdrop" id="connect-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-plug text-cyan"></i> <span data-i18n="modal_title">Veeam ONE Bağlantı & Kurum Profilleri</span></h2>
+        <button class="modal-close" id="btn-close-modal">&times;</button>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><span data-i18n="modal_sec_profiles">Kayıtlı Kurum Profilleri</span></div>
+        <div class="profile-row">
+          <div class="field">
+            <label data-i18n="lbl_select_profile">Kayıtlı Profilden Seç</label>
+            <select id="cfg-profile-select"></select>
+          </div>
+          <button type="button" class="btn btn-ghost" id="btn-switch-profile" data-i18n="btn_switch">Geçiş Yap</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-profile" data-i18n-title="title_del_profile" title="Profili Sil"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label data-i18n="lbl_profile_name">Kurum / Profil Adı (Yeni veya Mevcut)</label>
+            <input type="text" id="cfg-profile-name" data-i18n-placeholder="ph_profile_name" placeholder="Örn: ABC Holding - Merkez" />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_poll_sec">Otomatik Yenileme (Saniye)</label>
+            <input type="number" id="cfg-poll-sec" min="15" max="3600" value="45" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title"><span data-i18n="modal_sec_vone">Veeam ONE Sunucu Bağlantısı (Zorunlu)</span></div>
+        <div class="field">
+          <label data-i18n="lbl_vone_url">Veeam ONE Web / API Adresi (Port 1239)</label>
+          <input type="text" id="cfg-vone-url" placeholder="https://10.x.x.x:1239" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label data-i18n="lbl_vone_user">Kullanıcı Adı (DOMAIN\user veya sunucu\user)</label>
+            <input type="text" id="cfg-vone-user" placeholder="veeamone\administrator" />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_vone_pass">Şifre (Değiştirmek istemiyorsanız boş bırakın)</label>
+            <input type="password" id="cfg-vone-pass" placeholder="••••••••" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">
+          <span data-i18n="modal_sec_vbr">Veeam Backup & Replication API (Opsiyonel)</span>
+          <label class="toggle-label">
+            <input type="checkbox" id="cfg-vbr-enabled" />
+            <span data-i18n="lbl_vbr_enabled">VBR API Aktif</span>
+          </label>
+        </div>
+        <div id="vbr-fields-wrap">
+          <div class="field" style="margin-bottom:10px;">
+            <label data-i18n="lbl_vbr_url">VBR REST API Adresi (Port 9419)</label>
+            <input type="text" id="cfg-vbr-url" placeholder="https://10.x.x.x:9419" />
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label data-i18n="lbl_vbr_user">VBR Kullanıcı Adı</label>
+              <input type="text" id="cfg-vbr-user" placeholder="veeamadmin" />
+            </div>
+            <div class="field">
+              <label data-i18n="lbl_vbr_pass">VBR Şifre</label>
+              <input type="password" id="cfg-vbr-pass" placeholder="••••••••" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">
+          <span data-i18n="modal_sec_llm">Asistan Motoru (Opsiyonel: Gemini / OpenAI / Ollama)</span>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label data-i18n="lbl_llm_provider">Sağlayıcı</label>
+            <select id="cfg-llm-provider">
+              <option value="builtin" data-i18n="opt_llm_builtin">Yerleşik Akıllı Motor (Ücretsiz / Çevrimdışı)</option>
+              <option value="gemini">Google Gemini API</option>
+              <option value="openai">OpenAI / Uyumlu API</option>
+              <option value="ollama">Ollama (Yerel LLM)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_llm_model">Model Adı (Opsiyonel)</label>
+            <input type="text" id="cfg-llm-model" placeholder="gemini-2.5-flash / gpt-4o-mini / llama3.1" />
+          </div>
+        </div>
+        <div class="form-grid-2" id="llm-extra-wrap">
+          <div class="field">
+            <label data-i18n="lbl_llm_key">API Anahtarı (Gemini / OpenAI)</label>
+            <input type="password" id="cfg-llm-key" placeholder="••••••••" />
+          </div>
+          <div class="field">
+            <label data-i18n="lbl_llm_endpoint">Özel Endpoint (Ollama / Proxy)</label>
+            <input type="text" id="cfg-llm-endpoint" placeholder="http://127.0.0.1:11434" />
+          </div>
+        </div>
+      </div>
+
+      <div class="test-result-box" id="cfg-test-result"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-connect" id="btn-test-conn">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span data-i18n="btn_test_conn">Bağlantıyı Test Et</span>
+        </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-modal" data-i18n="btn_cancel">İptal</button>
+          <button type="button" class="btn btn-primary" id="btn-save-conn">
+            <i class="fa-solid fa-check"></i>
+            <span data-i18n="btn_save_conn">Kaydet & Bağlan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
