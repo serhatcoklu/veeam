@@ -36,14 +36,14 @@ Designed for backup administrators, NOC/SOC teams, and MSPs who want a fast, sin
 ### Windows (One-Click)
 1. Download or clone this repository.
 2. Double-click **`baslat.bat`**.
-3. The script automatically sets up the virtual environment, installs dependencies (`fastapi`, `uvicorn`), starts the server on port **`8099`**, and opens `http://127.0.0.1:8099` in your browser.
-4. Click **"Connect / Switch Veeam ONE"** in the bottom-left sidebar to enter your Veeam ONE (and optional VBR) URL and credentials, test the connection, and save your profile.
+3. The script automatically sets up the virtual environment, installs dependencies (`fastapi`, `uvicorn`), starts the server on port **`8099`**, and opens `http://127.0.0.1:8099` in  browser.
+4. Click **"Connect / Switch Veeam ONE"** in the bottom-left sidebar to enter  Veeam ONE (and optional VBR) URL and credentials, test the connection, and save  profile.
 5. To stop the server, close the console window or run **`durdur.bat`**.
 
 ### Linux / macOS
 ```bash
-git clone https://github.com/<YOUR-USERNAME>/veeam-one-ai-dashboard.git
-cd veeam-one-ai-dashboard
+git clone https://github.com/serhatcoklu/veeam.git
+cd veeam
 chmod +x start.sh
 ./start.sh
 ```
