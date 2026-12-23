@@ -23,6 +23,7 @@ Designed for backup administrators, NOC/SOC teams, and MSPs who want a fast, sin
 - **Multi-Site / Customer Profile Switcher:** Add, test, save, and switch between multiple Veeam ONE + VBR environments right from the web UI.
 - **Bilingual UI (EN / TR):** Instant English and Turkish language toggle built into the interface.
 - **Zero-Database & Portable:** Pure Python (`fastapi` + `uvicorn`) + vanilla HTML/CSS/JS frontend.
+<img src="https://raw.githubusercontent.com/serhatcoklu/veeam/main/2.png" alt="Veeam Dashboard" width="1024">
 
 ---
 
