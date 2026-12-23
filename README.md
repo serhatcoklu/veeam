@@ -8,6 +8,9 @@ Designed for backup administrators, NOC/SOC teams, and MSPs who want a fast, sin
 
 ## Features
 
+
+<img src="https://raw.githubusercontent.com/serhatcoklu/veeam/main/1.png" alt="Veeam Dashboard" width="1024">
+
 - **Command Center (Overview):** Real-time health KPIs, anomaly summary, and infrastructure status at a glance.
 - **Security & Compliance:** Security posture, hardening checks, and compliance visibility pulled from Veeam ONE.
 - **Backup Jobs & RPO:** Live backup job states, RPO tracking, and success/warning/failure breakdown.
