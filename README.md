@@ -32,7 +32,7 @@ Designed for backup administrators, NOC/SOC teams, and MSPs who want a fast, sin
 - **Python 3.9+** *(Windows launcher `baslat.bat` can automatically install Python 3.11 and create a virtual environment if Python is missing)*
 - **Veeam ONE v13** with REST API enabled (default port `1239`)
 - *(Optional)* **Veeam Backup & Replication v13** with REST API enabled (default port `9419`)
-
+<img src="https://raw.githubusercontent.com/serhatcoklu/veeam/main/3.png" alt="Veeam Dashboard" width="1024">
 ---
 
 ## Quick Start
